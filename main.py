@@ -5,26 +5,20 @@ from rank_bm25 import BM25Okapi
 
 def build_faiss_index(chunks):
     
-    # extract embeddings into a numpy array
     embeddings = np.array([c["embedding"] for c in chunks],dtype=np.float32)
     
-    # create IndexFlatL2 with correct dimension
     index = faiss.IndexFlatL2(384)
-    #384 is the dimension of the model i am considering for i.e. all-MiniLM-L6-v2
     
-    # add embeddings to index
     index.add(embeddings)
     
-    # return index
     return index
 
 def search_index(index, query_embedding, chunks, top_k=3):
     
     query_embedding=query_embedding.reshape(1,-1).astype(np.float32)
-    # search index
+    
     distance, indices = index.search(query_embedding,top_k)
     
-    # return corresponding chunks
     result = [chunks[i] for i in indices[0]]
     return result
 
