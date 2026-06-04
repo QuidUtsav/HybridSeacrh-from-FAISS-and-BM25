@@ -50,12 +50,13 @@ def hybrid_search(faiss_index, bm25, query, query_embedding, chunks, top_k=3, k=
         
     faiss_result = search_index(faiss_index,query_embedding,chunks,top_k=len(chunks))
     faiss_rank = {chunk["chunk_id"]: rank for rank, chunk in enumerate(faiss_result)}
-    print(faiss_rank)
+    print(f"FAISS ranking on each chunk id:{faiss_rank}")
     
     bm25_result = search_bm25(bm25,query,chunks,top_k=len(chunks))
     bm25_rank = {chunk["chunk_id"]: rank for rank, chunk in enumerate(bm25_result)}
-    print(bm25_rank)
+    print(f"BM25 ranking on each chunk id:{bm25_rank}")
     scores=[]
+    print("RRF scores")
     for i,chunk in enumerate(chunks):
         rrf = 1/(k+faiss_rank[chunk["chunk_id"]])+1/(k+bm25_rank[chunk["chunk_id"]])
         print(rrf)
